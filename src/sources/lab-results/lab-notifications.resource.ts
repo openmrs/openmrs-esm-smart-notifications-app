@@ -225,16 +225,7 @@ export function useLabNotifications(patientUuid: string | null, config: LabSourc
           optedIn: optInCoversOrder(optIns[optInKey(patientUuid, order.concept?.uuid)], order.dateActivated),
         }),
       )
-      .filter((notification): notification is LabNotification => notification !== null)
-      // Bounds the bell to recent activity; see isWithinNotificationWindow for why it keys off the
-      // result date rather than the order date.
-      .filter((notification) => isWithinNotificationWindow(notification.resultDate, windowStart))
-      // Only surface a notification at the location where the order was placed. Orders with no
-      // recorded location are always shown rather than silently hidden.
-      .filter(
-        (notification) =>
-          !sessionLocationUuid || !notification.locationUuid || notification.locationUuid === sessionLocationUuid,
-      );
+      .filter((notification): notification is LabNotification => notification !== null);
 
     return sortLabNotifications(derived);
   }, [
