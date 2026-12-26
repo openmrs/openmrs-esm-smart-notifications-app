@@ -49,7 +49,9 @@ export function referenceId(reference: string | undefined): string | undefined {
 /** The observation's value and, where it is a quantity, its units. */
 export function observationValue(resource: FhirObservationResource): { value?: string; units?: string } {
   if (resource.valueQuantity) {
-    return { value: String(resource.valueQuantity.value), units: resource.valueQuantity.unit };
+    const { value, unit } = resource.valueQuantity;
+    // Units on their own are not a result, so a quantity with no number is treated as having no value.
+    return value == null ? {} : { value: String(value), units: unit };
   }
   if (resource.valueCodeableConcept) {
     return { value: resource.valueCodeableConcept.coding?.[0]?.display ?? resource.valueCodeableConcept.text };

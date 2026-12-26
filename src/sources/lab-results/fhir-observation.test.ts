@@ -25,6 +25,18 @@ describe('observationValue', () => {
     expect(observationValue(base)).toEqual({ value: '1.1', units: 'mg/dL' });
   });
 
+  it('keeps a quantity of zero, which is a real result', () => {
+    const zero = { valueQuantity: { value: 0, unit: 'mg/dL' } };
+
+    expect(observationValue(zero as FhirObservationResource)).toEqual({ value: '0', units: 'mg/dL' });
+  });
+
+  it('returns nothing for a quantity that carries units but no number', () => {
+    const missing = { valueQuantity: { unit: 'mg/dL' } };
+
+    expect(observationValue(missing as FhirObservationResource)).toEqual({});
+  });
+
   it('reads a coded value, which has no units', () => {
     const coded = { valueCodeableConcept: { coding: [{ display: 'Reactive' }], text: 'Reactive' } };
 
